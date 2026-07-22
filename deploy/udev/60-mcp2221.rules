@@ -1,0 +1,2 @@
+# MCP2221A HID access for local OqlOS hardware services.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="00dd", MODE="0660", GROUP="plugdev", TAG+="uaccess"

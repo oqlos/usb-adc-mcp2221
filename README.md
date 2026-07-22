@@ -36,6 +36,8 @@ użytkownika, dodaj regułę `/etc/udev/rules.d/60-mcp2221.rules`:
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="00dd", MODE="0660", GROUP="plugdev", TAG+="uaccess"
 ```
 
+Gotowy plik znajduje się w `deploy/udev/60-mcp2221.rules`.
+
 Następnie przeładuj reguły udev i odłącz/podłącz urządzenie. Nie używaj `MODE="0666"`
 na systemie produkcyjnym.
 
