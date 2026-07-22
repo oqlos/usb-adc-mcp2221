@@ -33,6 +33,7 @@ sprzętu. Jeżeli urządzenie jest widoczne w `lsusb`, lecz HID jest niedostępn
 użytkownika, dodaj regułę `/etc/udev/rules.d/60-mcp2221.rules`:
 
 ```udev
+SUBSYSTEM=="usb", ATTR{idVendor}=="04d8", ATTR{idProduct}=="00dd", MODE="0660", GROUP="plugdev", TAG+="uaccess"
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="00dd", MODE="0660", GROUP="plugdev", TAG+="uaccess"
 ```
 

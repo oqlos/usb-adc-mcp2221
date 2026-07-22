@@ -41,6 +41,9 @@ PID: 0x00dd (MCP2221A)
 
 Numer portu `/dev/ttyACM*` może zmieniać się po restarcie lub ponownym podłączeniu.
 Sterownik wykrywa go na podstawie VID/PID; nie należy zapisywać `ttyACM0` na stałe.
+Reguła udev musi obejmować zarówno `SUBSYSTEM=="hidraw"`, jak i urządzenie
+`SUBSYSTEM=="usb"`, ponieważ binarne wydania `hidapi` mogą korzystać z backendu
+hidraw albo libusb.
 
 ## Wymiary płytki Adafruit 4471
 
