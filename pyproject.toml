@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "usb-adc-mcp2221"
+version = "0.1.0"
+description = "Typed MCP2221A USB GPIO/ADC/DAC/I2C adapter for OqlOS"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "OqlOS Team" }]
+keywords = ["mcp2221a", "adafruit-4471", "usb", "adc", "gpio", "i2c", "oqlos"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Hardware",
+]
+dependencies = [
+  "adafruit-blinka>=8.50.0",
+  "hidapi>=0.14.0",
+  "pyserial>=3.5",
+]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn[standard]>=0.27"]
+dev = ["pytest>=8.0", "ruff>=0.5", "mypy>=1.10", "build>=1.2"]
+
+[project.scripts]
+usb-adc-mcp2221 = "usb_adc_mcp2221.cli:main"
+usb-adc-mcp2221-api = "usb_adc_mcp2221.service:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+packages = ["usb_adc_mcp2221"]
+

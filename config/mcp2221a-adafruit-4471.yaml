@@ -1,0 +1,38 @@
+schema_version: 1
+id: mcp2221a-adafruit-4471
+manufacturer: Adafruit
+product_number: 4471
+chip: MCP2221A
+usb:
+  vendor_id: "0x04d8"
+  product_id: "0x00dd"
+  connector: USB-C
+interfaces:
+  adc:
+    pins: [G1, G2, G3]
+    native_bits: 10
+    api_bits: 16
+    default_reference_voltage: 3.3
+  gpio:
+    pins: [G0, G1, G2, G3]
+    internal_pull_resistors: false
+  dac:
+    pins: [G2, G3]
+    outputs: 1
+    native_bits: 5
+    driver_pin: G3
+  i2c:
+    pins: [SCL, SDA]
+    connector: STEMMA QT / Qwiic
+    pullups_ohm: 5100
+  uart:
+    pins: [TX, RX]
+    usb_interface: CDC
+limits:
+  isolated: false
+  industrial_4_20ma_direct: false
+  industrial_0_10v_direct: false
+sources:
+  - https://botland.com.pl/konwertery-pozostale/21053-mcp2221a-konwerter-usb-na-gpio-adc-i2c-stemma-qt-qwiic-adafruit-4471.html
+  - https://learn.adafruit.com/circuitpython-libraries-on-any-computer-with-mcp2221
+  - https://www.microchip.com/en-us/product/MCP2221A
