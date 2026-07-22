@@ -32,9 +32,9 @@ class BlinkaBackend:
     @staticmethod
     def _modules() -> tuple[Any, Any, Any]:
         try:
-            import analogio  # type: ignore[import-not-found]
-            import board  # type: ignore[import-not-found]
-            import digitalio  # type: ignore[import-not-found]
+            import analogio
+            import board
+            import digitalio
         except (ImportError, RuntimeError, OSError) as error:
             raise MCP2221UnavailableError(
                 "MCP2221A backend unavailable; install adafruit-blinka and hidapi, "

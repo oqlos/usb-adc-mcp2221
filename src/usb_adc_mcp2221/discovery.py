@@ -20,7 +20,7 @@ def _text(value: Any) -> str:
 
 def _uart_ports() -> list[str]:
     try:
-        from serial.tools import list_ports  # type: ignore[import-untyped]
+        from serial.tools import list_ports
     except ImportError:
         return []
     return sorted(
@@ -32,7 +32,7 @@ def _uart_ports() -> list[str]:
 
 def _hid_devices() -> list[dict[str, Any]]:
     try:
-        import hid  # type: ignore[import-not-found]
+        import hid
     except ImportError:
         return []
     try:
