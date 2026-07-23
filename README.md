@@ -91,6 +91,8 @@ na `127.0.0.1:8212`. Konfiguracja odbywa się przez:
 - `MCP2221_API_PORT`;
 - `MCP2221_REFERENCE_VOLTAGE` — domyślnie `3.3`.
 
+![img_2.png](img_2.png)
+
 Szczegóły elektryczne są w [docs/HARDWARE.md](docs/HARDWARE.md), a kontrakt integracji
 z OqlOS w [docs/OQLOS_INTEGRATION.md](docs/OQLOS_INTEGRATION.md). Wprowadzenie do samej
 idei sterowania układem MCP2221 z komputera opisuje
