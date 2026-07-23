@@ -2,15 +2,22 @@ from __future__ import annotations
 
 import pytest
 
+import usb_adc_mcp2221.driver as driver_module
 from usb_adc_mcp2221.driver import MCP2221, MCP2221Config
 from usb_adc_mcp2221.errors import MCP2221Error
+from usb_adc_mcp2221.models import DeviceInfo
 
 
 class FakeBackend:
+    name = "fake"
+
     def __init__(self, adc_values: list[int] | None = None) -> None:
         self.adc_values = iter(adc_values or [32_768])
         self.gpio_writes: list[tuple[int, bool]] = []
         self.dac_writes: list[int] = []
+
+    def probe(self) -> None:
+        return None
 
     def read_adc_16bit(self, channel: int) -> int:
         return next(self.adc_values)
@@ -67,14 +74,37 @@ def test_gpio_i2c_and_dac_are_validated() -> None:
         driver.write_dac(32)
 
 
+def test_health_requires_a_real_hid_probe(monkeypatch: pytest.MonkeyPatch) -> None:
+    device = DeviceInfo(0x04D8, 0x00DD)
+    monkeypatch.setattr(driver_module, "discover_devices", lambda: [device])
+    backend = FakeBackend()
+
+    assert MCP2221(backend=backend).health().ok is True
+
+    def fail_probe() -> None:
+        raise MCP2221Error("HID timeout")
+
+    monkeypatch.setattr(backend, "probe", fail_probe)
+    health = MCP2221(backend=backend).health()
+
+    assert health.ok is False
+    assert health.status == "unavailable"
+    assert "HID timeout" in health.message
+
+
 @pytest.mark.parametrize(
     ("kwargs", "message"),
     [
         ({"reference_voltage": 0}, "reference_voltage"),
         ({"reference_voltage": 6}, "reference_voltage"),
         ({"reset_delay": -1}, "reset_delay"),
+        ({"backend": "unknown"}, "backend"),
+        ({"device_index": -1}, "device_index"),
+        ({"open_timeout": -1}, "open_timeout"),
+        ({"read_timeout_ms": 0}, "read_timeout_ms"),
+        ({"command_retries": -1}, "command_retries"),
     ],
 )
-def test_configuration_validation(kwargs: dict[str, float], message: str) -> None:
+def test_configuration_validation(kwargs: dict[str, object], message: str) -> None:
     with pytest.raises(ValueError, match=message):
         MCP2221Config(**kwargs)

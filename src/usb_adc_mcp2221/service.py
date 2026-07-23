@@ -12,18 +12,33 @@ from .errors import MCP2221Error
 T = TypeVar("T")
 
 
+def _env_bool(name: str, default: bool = False) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
 def create_app(driver: MCP2221 | None = None) -> Any:
     try:
         from fastapi import FastAPI, HTTPException, Query
     except ImportError as error:
         raise RuntimeError("install the API dependencies with: pip install '.[api]'") from error
 
-    device = driver or MCP2221(
-        MCP2221Config(reference_voltage=float(os.getenv("MCP2221_REFERENCE_VOLTAGE", "3.3")))
-    )
+    device = driver or MCP2221(MCP2221Config(
+        reference_voltage=float(os.getenv("MCP2221_REFERENCE_VOLTAGE", "3.3")),
+        reset_delay=float(os.getenv("MCP2221_RESET_DELAY", "0.5")),
+        backend=os.getenv("MCP2221_BACKEND", "easy"),
+        device_index=int(os.getenv("MCP2221_DEVICE_INDEX", "0")),
+        usb_serial=os.getenv("MCP2221_USB_SERIAL") or None,
+        scan_serial=_env_bool("MCP2221_SCAN_SERIAL"),
+        open_timeout=float(os.getenv("MCP2221_OPEN_TIMEOUT", "1.0")),
+        read_timeout_ms=int(os.getenv("MCP2221_READ_TIMEOUT_MS", "250")),
+        command_retries=int(os.getenv("MCP2221_COMMAND_RETRIES", "0")),
+    ))
     app = FastAPI(
         title="OqlOS MCP2221A Adapter",
-        version="0.1.0",
+        version="0.2.0",
         description="Read-only ADC, I2C and device discovery API",
     )
 

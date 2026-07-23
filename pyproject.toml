@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "usb-adc-mcp2221"
-version = "0.1.0"
+version = "0.2.0"
 description = "Typed MCP2221A USB GPIO/ADC/DAC/I2C adapter for OqlOS"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
 authors = [{ name = "OqlOS Team" }]
 keywords = ["mcp2221a", "adafruit-4471", "usb", "adc", "gpio", "i2c", "oqlos"]
 classifiers = [
@@ -22,6 +22,7 @@ classifiers = [
   "Topic :: System :: Hardware",
 ]
 dependencies = [
+  "EasyMCP2221>=1.8.4,<2",
   "adafruit-blinka>=8.50.0",
   "hidapi>=0.14.0",
   "pyserial>=3.5",
@@ -56,5 +57,5 @@ strict = true
 packages = ["usb_adc_mcp2221"]
 
 [[tool.mypy.overrides]]
-module = ["analogio", "board", "digitalio", "hid", "serial.*"]
+module = ["EasyMCP2221", "analogio", "board", "digitalio", "hid", "serial.*"]
 ignore_missing_imports = true

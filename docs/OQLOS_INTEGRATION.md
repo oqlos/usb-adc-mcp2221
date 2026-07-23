@@ -3,8 +3,13 @@
 ## Zalecany układ
 
 Proces `usb-adc-mcp2221-api` jest lokalnym adapterem sprzętowym. OqlOS odpytuje go po
-HTTP, zamiast importować Blinka wewnątrz głównego procesu. Dzięki temu reset HID,
-uprawnienia udev i awaria biblioteki sprzętowej są izolowane.
+HTTP, zamiast importować backend HID wewnątrz głównego procesu. Dzięki temu ponowne
+otwarcie HID, uprawnienia udev i awaria biblioteki sprzętowej są izolowane.
+
+Na BoardNet MCP2221A jest składnikiem wspólnej usługi `usb-adc-stack-api :8214`,
+która mapuje jego G1 jako `ai01`, a DFR1184 UART jako `ai02` i `ai03`. Samodzielne
+API `:8212` pozostaje narzędziem diagnostycznym, ale nie powinno działać równolegle
+ze stackiem, ponieważ oba procesy próbowałyby otworzyć ten sam interfejs HID.
 
 ```text
 Adafruit 4471 ── USB HID ── usb-adc-mcp2221-api :8212 ── HTTP ── OqlOS
@@ -65,8 +70,9 @@ z localhostem; wystawienie go do sieci wymaga osobnej decyzji o autoryzacji i za
 ## Semantyka błędów
 
 - `422` — nieprawidłowy kanał lub parametr;
-- `503` — HID/Blinka niedostępne albo błąd operacji sprzętowej;
+- `503` — HID/EasyMCP2221 niedostępne albo błąd operacji sprzętowej;
 - `/health` zgłasza `ok: false`, jeśli VID/PID nie zostały wykryte.
 
-Stan `ok: true` w `/health` potwierdza obecność USB, ale nie poprawność okablowania ani
-wartość sygnału na wejściu.
+Stan `ok: true` w `/health` potwierdza obecność USB i udaną komendę HID, ale nie
+potwierdza poprawności okablowania ani kalibracji sygnału na wejściu. Szczegóły
+backendu opisuje [EASYMCP2221_BACKEND.md](EASYMCP2221_BACKEND.md).

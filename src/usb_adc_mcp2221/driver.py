@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-from .backend import BlinkaBackend, MCP2221Backend
+from .backend import BlinkaBackend, EasyMCP2221Backend, MCP2221Backend
 from .discovery import discover_devices
 from .errors import MCP2221Error
 from .models import AdcReading, HealthStatus
@@ -18,12 +18,29 @@ GPIO_PINS = (0, 1, 2, 3)
 class MCP2221Config:
     reference_voltage: float = 3.3
     reset_delay: float = 0.5
+    backend: str = "easy"
+    device_index: int = 0
+    usb_serial: str | None = None
+    scan_serial: bool = False
+    open_timeout: float = 1.0
+    read_timeout_ms: int = 250
+    command_retries: int = 0
 
     def __post_init__(self) -> None:
         if not 0 < self.reference_voltage <= 5.5:
             raise ValueError("reference_voltage must be between 0 and 5.5 V")
         if self.reset_delay < 0:
             raise ValueError("reset_delay cannot be negative")
+        if self.backend not in {"easy", "blinka"}:
+            raise ValueError("backend must be 'easy' or 'blinka'")
+        if self.device_index < 0:
+            raise ValueError("device_index cannot be negative")
+        if self.open_timeout < 0:
+            raise ValueError("open_timeout cannot be negative")
+        if self.read_timeout_ms <= 0:
+            raise ValueError("read_timeout_ms must be positive")
+        if self.command_retries < 0:
+            raise ValueError("command_retries cannot be negative")
 
 
 class MCP2221:
@@ -33,7 +50,20 @@ class MCP2221:
         backend: MCP2221Backend | None = None,
     ) -> None:
         self.config = config or MCP2221Config()
-        self.backend = backend or BlinkaBackend(self.config.reset_delay)
+        self.backend = backend or self._configured_backend()
+
+    def _configured_backend(self) -> MCP2221Backend:
+        if self.config.backend == "blinka":
+            return BlinkaBackend(self.config.reset_delay)
+        return EasyMCP2221Backend(
+            reference_voltage=self.config.reference_voltage,
+            device_index=self.config.device_index,
+            usb_serial=self.config.usb_serial,
+            scan_serial=self.config.scan_serial,
+            open_timeout=self.config.open_timeout,
+            read_timeout_ms=self.config.read_timeout_ms,
+            command_retries=self.config.command_retries,
+        )
 
     @staticmethod
     def _adc_channel(channel: int) -> int:
@@ -64,8 +94,12 @@ class MCP2221:
                 time.sleep(sample_delay)
 
         raw_16bit = round(sum(values) / len(values))
-        raw_10bit = round(raw_16bit * 1023 / 65_535)
-        volts = raw_16bit * self.config.reference_voltage / 65_536
+        # Blinka expands MCP2221A's native 10-bit value by exactly 64. The
+        # EasyMCP2221 adapter uses the same compatibility representation.
+        raw_10bit = round(raw_16bit / 64)
+        if not 0 <= raw_10bit <= 1023:
+            raise MCP2221Error(f"backend returned invalid native ADC value: {raw_10bit}")
+        volts = raw_10bit * self.config.reference_voltage / 1024
         return AdcReading(
             channel=channel,
             pin=f"G{channel}",
@@ -99,11 +133,26 @@ class MCP2221:
         devices = tuple(discover_devices())
         if not devices:
             return HealthStatus(False, "unavailable", "MCP2221A USB device not detected", devices)
-        return HealthStatus(True, "connected", "MCP2221A USB HID device detected", devices)
+        try:
+            self.backend.probe()
+        except MCP2221Error as error:
+            return HealthStatus(
+                False,
+                "unavailable",
+                f"MCP2221A detected but HID communication failed: {error}",
+                devices,
+            )
+        return HealthStatus(
+            True,
+            "connected",
+            f"MCP2221A USB HID device ready through {self.backend.name}",
+            devices,
+        )
 
     def capabilities(self) -> dict[str, object]:
         return {
             "product": "Adafruit MCP2221A breakout 4471",
+            "backend": self.backend.name,
             "usb": {"vendor_id": "0x04d8", "product_id": "0x00dd"},
             "adc_reference_voltage_assumed": self.config.reference_voltage,
             "logic_voltage_hardware_default": 3.3,

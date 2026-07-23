@@ -21,6 +21,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--reference-voltage", type=float, default=3.3)
     parser.add_argument("--reset-delay", type=float, default=0.5)
+    parser.add_argument("--backend", choices=("easy", "blinka"), default="easy")
+    parser.add_argument("--device-index", type=int, default=0)
+    parser.add_argument("--usb-serial")
+    parser.add_argument("--scan-serial", action="store_true")
+    parser.add_argument("--open-timeout", type=float, default=1.0)
+    parser.add_argument("--read-timeout-ms", type=int, default=250)
+    parser.add_argument("--command-retries", type=int, default=0)
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("info", help="show capabilities and detected devices")
@@ -76,7 +83,17 @@ def run(
 ) -> int:
     args = build_parser().parse_args(argv)
     try:
-        config = MCP2221Config(args.reference_voltage, args.reset_delay)
+        config = MCP2221Config(
+            reference_voltage=args.reference_voltage,
+            reset_delay=args.reset_delay,
+            backend=args.backend,
+            device_index=args.device_index,
+            usb_serial=args.usb_serial,
+            scan_serial=args.scan_serial,
+            open_timeout=args.open_timeout,
+            read_timeout_ms=args.read_timeout_ms,
+            command_retries=args.command_retries,
+        )
         driver = driver_factory(config)
 
         if args.command == "health":

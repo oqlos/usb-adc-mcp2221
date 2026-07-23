@@ -13,6 +13,9 @@ interfaces:
     native_bits: 10
     api_bits: 16
     default_reference_voltage: 3.3
+    backend: EasyMCP2221
+    read_timeout_ms: 250
+    command_retries: 0
   gpio:
     pins: [G0, G1, G2, G3]
     internal_pull_resistors: false
