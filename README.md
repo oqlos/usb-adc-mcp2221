@@ -1,7 +1,20 @@
 # usb-adc-mcp2221
 
+![img.png](img.png)
+
+*3,3 V lub 5 V wybierane zworką.
+
+**to samo wyjście DAC na obu pinach.
+
+![img_1.png](img_1.png)
+
+
+https://github.com/adafruit/Adafruit-MCP2221-PCB
+
 Sterownik i lokalny adapter HTTP dla konwertera **MCP2221A USB → GPIO / ADC / I2C /
 UART**, w szczególności płytki **Adafruit 4471** ze złączem STEMMA QT / Qwiic.
+
+[20005292C.pdf](../../../Downloads/20005292C.pdf)
 
 Projekt dostarcza:
 
@@ -79,7 +92,19 @@ na `127.0.0.1:8212`. Konfiguracja odbywa się przez:
 - `MCP2221_REFERENCE_VOLTAGE` — domyślnie `3.3`.
 
 Szczegóły elektryczne są w [docs/HARDWARE.md](docs/HARDWARE.md), a kontrakt integracji
-z OqlOS w [docs/OQLOS_INTEGRATION.md](docs/OQLOS_INTEGRATION.md).
+z OqlOS w [docs/OQLOS_INTEGRATION.md](docs/OQLOS_INTEGRATION.md). Wprowadzenie do samej
+idei sterowania układem MCP2221 z komputera opisuje
+[docs/CIRCUITPYTHON_MCP2221.md](docs/CIRCUITPYTHON_MCP2221.md) — polskie tłumaczenie
+przewodnika Adafruit wraz ze schematami.
+
+## Pliki projektowe płytki
+
+Katalog [hardware/](hardware/) zawiera schemat i layout płytki Adafruit 4471
+(EagleCAD, kopia repozytorium
+[adafruit/Adafruit-MCP2221-PCB](https://github.com/adafruit/Adafruit-MCP2221-PCB),
+licencja CC BY-SA 3.0) oraz część Fritzing tej samej płytki. Pozwalają zweryfikować
+przypisanie pinów, rezystory pull-up I2C i zworkę napięcia logiki, zanim podłączysz
+zewnętrzny układ. Szczegóły i pochodzenie: [hardware/README.md](hardware/README.md).
 
 ## Źródła danych
 

@@ -1,5 +1,10 @@
 # MCP2221A / Adafruit 4471 — informacje sprzętowe
 
+Źródłem prawdy dla połączeń jest schemat producenta w
+[../hardware/adafruit-mcp2221-pcb/](../hardware/adafruit-mcp2221-pcb/)
+(`Adafruit MCP2221.sch`, `Adafruit MCP2221.brd`). Poniższa tabela jest jego
+streszczeniem — przy wątpliwościach sprawdzaj schemat.
+
 ## Interfejsy
 
 | Funkcja | Piny / interfejs | Uwagi |
