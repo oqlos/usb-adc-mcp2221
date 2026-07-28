@@ -16,6 +16,10 @@ UART**, w szczególności płytki **Adafruit 4471** ze złączem STEMMA QT / Qwi
 
 [20005292C.pdf](../../../Downloads/20005292C.pdf)
 
+
+![img_3.png](img_3.png)
+https://easymcp2221.readthedocs.io/en/latest/
+
 Projekt dostarcza:
 
 - wykrywanie urządzenia USB HID `04d8:00dd` oraz powiązanego portu UART CDC;
@@ -93,6 +97,29 @@ na `127.0.0.1:8212`. Konfiguracja odbywa się przez:
 
 ![img_2.png](img_2.png)
 
+[Overview | CircuitPython Libraries on any Computer with MCP2221 | Adafruit Learning System](https://learn.adafruit.com/circuitpython-libraries-on-any-computer-with-mcp2221?)
+
+> ## CircuitPython and CircuitPython Libraries
+>
+> As you are going through this guide, keep in mind the difference between CircuitPython and CircuitPython Libraries:
+>
+> -   **CircuitPython** - a microprocessor specific implementation of Python written in C. [Here's the source code](https://github.com/adafruit/circuitpython). And here's the [main CircuitPython guide](https://learn.adafruit.com/welcome-to-circuitpython).
+> -   **CircuitPython Libraries** - sensor and breakout specific code written in Python using the CircuitPython hardware API. There are a lot of these - [check out the bundle](https://github.com/adafruit/Adafruit_CircuitPython_Bundle).
+>
+> There are various hardware combinations that allow for running CircuitPython and CircuitPython Libraries. In this guide we will **not** be using the actual CircuitPython firmware. But we will be using CircuitPython Libraries.
+>
+> ##
+>
+> [](https://learn.adafruit.com/circuitpython-libraries-on-any-computer-with-mcp2221?#circuitpython-libraries-on-personal-computers-3049695)
+>
+> CircuitPython Libraries on Personal Computers
+>
+> This is essentially the same idea as discussed  in the [FT232H Guide](https://learn.adafruit.com/circuitpython-on-any-computer-with-ft232h/overiew). How can we directly connect common hardware items like buttons and I2C breakouts to a PC?
+>
+> [![](https://cdn-learn.adafruit.com/assets/assets/000/085/902/medium800/sensors_board_pc.png?1576619897)](https://learn.adafruit.com/assets/85902)
+>
+> The MCP2221 provides another way to do this by utilizing the USB bus. The MCP2221 just makes different trade offs relative to the FT232H. The biggest being **no hardware SPI support**. But you do gain ADC and DAC support. Also, it's much cheaper than the FT232H.
+>
 Szczegóły elektryczne są w [docs/HARDWARE.md](docs/HARDWARE.md), a kontrakt integracji
 z OqlOS w [docs/OQLOS_INTEGRATION.md](docs/OQLOS_INTEGRATION.md). Wprowadzenie do samej
 idei sterowania układem MCP2221 z komputera opisuje
