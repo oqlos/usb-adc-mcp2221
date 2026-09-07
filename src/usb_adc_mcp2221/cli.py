@@ -74,6 +74,84 @@ def _write(payload: Any, *, stream: Any = sys.stdout) -> None:
     stream.write("\n")
 
 
+def _config_from_args(args: argparse.Namespace) -> MCP2221Config:
+    return MCP2221Config(
+        reference_voltage=args.reference_voltage,
+        reset_delay=args.reset_delay,
+        backend=args.backend,
+        device_index=args.device_index,
+        usb_serial=args.usb_serial,
+        scan_serial=args.scan_serial,
+        open_timeout=args.open_timeout,
+        read_timeout_ms=args.read_timeout_ms,
+        command_retries=args.command_retries,
+    )
+
+
+def _health_command(driver: MCP2221, _args: argparse.Namespace) -> tuple[Any, int]:
+    health = driver.health()
+    return health.to_dict(), 0 if health.ok else 1
+
+
+def _info_command(driver: MCP2221, _args: argparse.Namespace) -> tuple[Any, int]:
+    health = driver.health()
+    return {"capabilities": driver.capabilities(), "devices": health.to_dict()["devices"]}, 0
+
+
+def _adc_command(driver: MCP2221, args: argparse.Namespace) -> tuple[Any, int]:
+    return driver.read_adc(args.channel, args.samples, args.sample_delay).to_dict(), 0
+
+
+def _adc_all_command(driver: MCP2221, args: argparse.Namespace) -> tuple[Any, int]:
+    return [reading.to_dict() for reading in driver.read_all_adc(args.samples)], 0
+
+
+def _gpio_read_command(driver: MCP2221, args: argparse.Namespace) -> tuple[Any, int]:
+    return {"pin": f"G{args.pin}", "value": driver.read_gpio(args.pin)}, 0
+
+
+def _require_output_confirmation(args: argparse.Namespace, command: str) -> None:
+    if not args.confirm_output:
+        raise ValueError(f"{command} requires --confirm-output")
+
+
+def _gpio_write_command(driver: MCP2221, args: argparse.Namespace) -> tuple[Any, int]:
+    _require_output_confirmation(args, "gpio-write")
+    value = bool(args.value)
+    driver.write_gpio(args.pin, value)
+    return {"pin": f"G{args.pin}", "value": value}, 0
+
+
+def _i2c_scan_command(driver: MCP2221, _args: argparse.Namespace) -> tuple[Any, int]:
+    addresses = driver.scan_i2c()
+    return {"addresses": addresses, "addresses_hex": [f"0x{value:02x}" for value in addresses]}, 0
+
+
+def _dac_command(driver: MCP2221, args: argparse.Namespace) -> tuple[Any, int]:
+    _require_output_confirmation(args, "dac")
+    raw_16bit = driver.write_dac(args.value)
+    return {"pin": "G3", "raw_5bit": args.value, "raw_16bit": raw_16bit}, 0
+
+
+_COMMAND_HANDLERS: dict[str, Callable[[MCP2221, argparse.Namespace], tuple[Any, int]]] = {
+    "health": _health_command,
+    "info": _info_command,
+    "adc": _adc_command,
+    "adc-all": _adc_all_command,
+    "gpio-read": _gpio_read_command,
+    "gpio-write": _gpio_write_command,
+    "i2c-scan": _i2c_scan_command,
+    "dac": _dac_command,
+}
+
+
+def _execute_command(driver: MCP2221, args: argparse.Namespace) -> tuple[Any, int]:
+    handler = _COMMAND_HANDLERS.get(args.command)
+    if handler is None:
+        raise ValueError(f"unsupported command: {args.command}")
+    return handler(driver, args)
+
+
 def run(
     argv: Sequence[str] | None = None,
     *,
@@ -83,65 +161,13 @@ def run(
 ) -> int:
     args = build_parser().parse_args(argv)
     try:
-        config = MCP2221Config(
-            reference_voltage=args.reference_voltage,
-            reset_delay=args.reset_delay,
-            backend=args.backend,
-            device_index=args.device_index,
-            usb_serial=args.usb_serial,
-            scan_serial=args.scan_serial,
-            open_timeout=args.open_timeout,
-            read_timeout_ms=args.read_timeout_ms,
-            command_retries=args.command_retries,
-        )
-        driver = driver_factory(config)
-
-        if args.command == "health":
-            health = driver.health()
-            _write(health.to_dict(), stream=stdout)
-            return 0 if health.ok else 1
-        if args.command == "info":
-            health = driver.health()
-            _write(
-                {"capabilities": driver.capabilities(), "devices": health.to_dict()["devices"]},
-                stream=stdout,
-            )
-            return 0
-        if args.command == "adc":
-            reading = driver.read_adc(args.channel, args.samples, args.sample_delay)
-            _write(reading.to_dict(), stream=stdout)
-            return 0
-        if args.command == "adc-all":
-            readings = [reading.to_dict() for reading in driver.read_all_adc(args.samples)]
-            _write(readings, stream=stdout)
-            return 0
-        if args.command == "gpio-read":
-            _write({"pin": f"G{args.pin}", "value": driver.read_gpio(args.pin)}, stream=stdout)
-            return 0
-        if args.command == "gpio-write":
-            if not args.confirm_output:
-                raise ValueError("gpio-write requires --confirm-output")
-            driver.write_gpio(args.pin, bool(args.value))
-            _write({"pin": f"G{args.pin}", "value": bool(args.value)}, stream=stdout)
-            return 0
-        if args.command == "i2c-scan":
-            addresses = driver.scan_i2c()
-            addresses_hex = [f"0x{value:02x}" for value in addresses]
-            _write(
-                {"addresses": addresses, "addresses_hex": addresses_hex},
-                stream=stdout,
-            )
-            return 0
-        if args.command == "dac":
-            if not args.confirm_output:
-                raise ValueError("dac requires --confirm-output")
-            raw_16bit = driver.write_dac(args.value)
-            _write({"pin": "G3", "raw_5bit": args.value, "raw_16bit": raw_16bit}, stream=stdout)
-            return 0
+        driver = driver_factory(_config_from_args(args))
+        payload, exit_code = _execute_command(driver, args)
+        _write(payload, stream=stdout)
+        return exit_code
     except (MCP2221Error, ValueError) as error:
         _write({"ok": False, "error": str(error)}, stream=stderr)
         return 2
-    return 2
 
 
 def main() -> None:
